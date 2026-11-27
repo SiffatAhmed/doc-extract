@@ -5,7 +5,7 @@ export const DEFAULT_OLLAMA_URL = "http://localhost:11434";
 export const DEFAULT_CHUNK_SIZE = 6000;
 export const MIN_CHUNK_SIZE = 1000;
 
-export const ACCEPTED_FILE_TYPES = ".pdf,.docx";
+export const ACCEPTED_FILE_TYPES = ".pdf,.docx,.txt,.md,.json";
 
 export const DEFAULT_INSTRUCTIONS =
   "Extract every distinct record, item or entry from the text as a row. " +

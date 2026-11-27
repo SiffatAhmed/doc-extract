@@ -1,6 +1,6 @@
 /**
- * Text extraction for PDF and DOCX files. The parsing libraries are large,
- * so they're loaded on demand the first time a file of that type is opened.
+ * Text extraction for PDF, DOCX and plain-text files. The PDF/DOCX parsing libraries
+ * are large, so they're loaded on demand the first time a file of that type is opened.
  */
 
 /** Extract text from a PDF, rebuilding lines from item Y positions. */
@@ -41,13 +41,28 @@ async function docxToText(buffer: ArrayBuffer): Promise<string> {
   return result.value;
 }
 
-/** Read a PDF or DOCX file and return its plain text. Throws if no text is found. */
+/** Plain-text formats are read as-is; the model handles Markdown and JSON fine without conversion. */
+const PLAIN_TEXT_EXTENSIONS = ["txt", "md", "json"];
+
+const extensionOf = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
+
+/** Read a PDF, DOCX, TXT, MD or JSON file and return its plain text. Throws if no text is found. */
 export async function extractText(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer();
-  const text = /\.pdf$/i.test(file.name) ? await pdfToText(buffer) : await docxToText(buffer);
+  const ext = extensionOf(file.name);
+  let text: string;
+
+  if (ext === "pdf") text = await pdfToText(await file.arrayBuffer());
+  else if (ext === "docx") text = await docxToText(await file.arrayBuffer());
+  else if (PLAIN_TEXT_EXTENSIONS.includes(ext)) text = await file.text();
+  else throw new Error(`Unsupported file type ".${ext}". Use PDF, DOCX, TXT, MD or JSON`);
+
   const trimmed = text.trim();
   if (!trimmed) {
-    throw new Error("No text found. This looks like a scanned PDF (images only), which needs OCR first");
+    throw new Error(
+      ext === "pdf"
+        ? "No text found. This looks like a scanned PDF (images only), which needs OCR first"
+        : "The file is empty",
+    );
   }
   return trimmed;
 }

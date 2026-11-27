@@ -27,5 +27,5 @@ export function downloadCsv(table: Table, filename: string): void {
 
 /** "report.pdf" -> "report.csv" */
 export function csvFilenameFor(sourceName: string | undefined): string {
-  return (sourceName?.replace(/\.(docx|pdf)$/i, "") || "output") + ".csv";
+  return (sourceName?.replace(/\.(docx|pdf|txt|md|json)$/i, "") || "output") + ".csv";
 }

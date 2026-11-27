@@ -2,13 +2,15 @@
  * Records a demo of the app using Playwright, then edits it with ffmpeg into
  * docs/demo.mp4 and docs/demo.gif (the slow model call is fast-forwarded).
  *
+ * Demonstrates loading all supported formats: PDF, TXT, MD, JSON.
+ *
  * Requirements: Ollama running locally with DEMO_MODEL pulled, and ffmpeg
  * (set FFMPEG=path/to/ffmpeg if it's not on PATH).
  *
  *   node scripts/demo/record-demo.mjs
  */
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -23,7 +25,17 @@ const MODEL = process.env.DEMO_MODEL ?? "qwen3.6:35b-A3B";
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 const SIZE = { width: 1100, height: 760 };
 const INSTRUCTIONS =
-  "Extract every shipped item as a row with columns: date, item, model, quantity, unit_price, total.";
+  "Extract every distinct record, item or entry from the text as a row. " +
+  "Use short, consistent column names (for example: name, category, description, date, amount). " +
+  "Only include information that is in the text.";
+
+// Sample files for each supported format (in demo order)
+const SAMPLES = [
+  { path: "sample-invoice.pdf",   label: "PDF" },
+  { path: "sample-invoice.txt",   label: "TXT" },
+  { path: "sample-invoice.md",    label: "Markdown" },
+  { path: "sample-invoice.json",  label: "JSON" },
+];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -95,16 +107,31 @@ async function main() {
   await modelInput.pressSequentially(MODEL, { delay: 60 });
   await sleep(500);
 
-  // 2. Choose the PDF (Playwright can't drive the native file dialog, so we set it directly)
-  await moveTo(page.locator('input[type="file"]'));
-  await sleep(400);
+  // 2. Load each supported format in turn
+  for (const sample of SAMPLES) {
+    const y = await page.locator('input[type="file"]').evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 20);
+    await scrollTo(y);
+    await sleep(400);
+
+    await click(page.locator('input[type="file"]'));
+    await sleep(600);
+    await page.locator('input[type="file"]').setInputFiles(path.join(here, sample.path));
+    await page.getByText(/characters read/).waitFor();
+    await sleep(2500); // show the confirmation before switching format
+  }
+
+  // 3. Use PDF for extraction — re-upload it so we have text to process
+  await click(page.locator('input[type="file"]'));
+  await sleep(600);
   await page.locator('input[type="file"]').setInputFiles(path.join(here, "sample-invoice.pdf"));
   await page.getByText(/characters read/).waitFor();
   await sleep(1200);
 
-  // 3. Write instructions
+  // 4. Write instructions
   const prompt = page.locator("#prompt");
   await click(prompt);
+  await scrollTo(await prompt.evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 20));
+  await sleep(600);
   await prompt.fill("");
   await prompt.pressSequentially(INSTRUCTIONS, { delay: 22 });
   await sleep(600);
@@ -116,16 +143,16 @@ async function main() {
   const tRunEnd = mark();
   await sleep(600);
 
-  // 4. Show results and download
+  // 5. Show results and download
   const result = page.getByRole("heading", { name: "4. Review and save" });
   const resultTop = await result.evaluate((el) => el.getBoundingClientRect().top + window.scrollY - 20);
   await scrollTo(resultTop);
-  await sleep(2500);
+  await sleep(1500);
   const downloadPromise = page.waitForEvent("download");
   await click(page.getByRole("button", { name: "Download CSV" }));
   const download = await downloadPromise;
   await download.saveAs(path.join(outDir, "demo-output.csv"));
-  await sleep(2000);
+  await sleep(1500);
   const tEnd = mark();
 
   await context.close(); // flushes the video

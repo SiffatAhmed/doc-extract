@@ -1,0 +1,54 @@
+{
+  "invoice": {
+    "number": "GL-20931",
+    "date": "2026-03-03",
+    "issuer": {
+      "name": "Greenleaf Office Supply Co.",
+      "address": "412 Harbor Road, Portland, OR 97204"
+    },
+    "customer": "Northwind Studio",
+    "items": [
+      {
+        "date": "2026-03-02",
+        "item": "ergonomic office chairs",
+        "model": "ErgoFlex Pro",
+        "quantity": 12,
+        "unit_price": 189.00,
+        "total": 2268.00
+      },
+      {
+        "date": "2026-03-02",
+        "item": "standing desks",
+        "model": "Lift 2 Oak",
+        "quantity": 4,
+        "unit_price": 449.50,
+        "total": 1798.00
+      },
+      {
+        "date": "2026-03-04",
+        "item": "A4 recycled paper",
+        "model": "reams",
+        "quantity": 30,
+        "unit_price": 6.25,
+        "total": 187.50
+      },
+      {
+        "date": "2026-03-04",
+        "item": "LED desk lamps",
+        "model": "Lumen Arc",
+        "quantity": 6,
+        "unit_price": 34.99,
+        "total": 209.94
+      },
+      {
+        "date": "2026-03-06",
+        "item": "whiteboards",
+        "model": "90 x 120 cm, magnetic",
+        "quantity": 2,
+        "unit_price": 119.00,
+        "total": 238.00
+      }
+    ],
+    "notes": "All prices exclude tax. Payment is due within 30 days. Questions? Contact accounts@greenleaf.example."
+  }
+}

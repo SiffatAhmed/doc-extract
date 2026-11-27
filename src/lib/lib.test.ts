@@ -61,6 +61,8 @@ describe("csv", () => {
 
   it("derives the output filename", () => {
     expect(csvFilenameFor("Report.PDF")).toBe("Report.csv");
+    expect(csvFilenameFor("notes.md")).toBe("notes.csv");
+    expect(csvFilenameFor("data.json")).toBe("data.csv");
     expect(csvFilenameFor(undefined)).toBe("output.csv");
   });
 });

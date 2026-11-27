@@ -1,6 +1,6 @@
 # Doc Extract
 
-Extract tabular data from PDF or DOCX files into CSV using a local [Ollama](https://ollama.com) model. Everything runs locally: the document is parsed in the browser and only sent to your Ollama server.
+Extract tabular data from PDF, Word (DOCX), plain text, Markdown or JSON files into CSV using a local [Ollama](https://ollama.com) model. Everything runs locally: the document is parsed in the browser and only sent to your Ollama server.
 
 ![Demo: extracting line items from an invoice PDF into a CSV](docs/demo.gif)
 
@@ -33,11 +33,11 @@ src/
   services/
     ollama.ts               Ollama HTTP client (list models, extract a chunk)
   lib/                      Pure, framework-free logic (unit tested)
-    extractText.ts          PDF (pdf.js) / DOCX (mammoth) → text, lazy-loaded
+    extractText.ts          PDF (pdf.js) / DOCX (mammoth, both lazy-loaded) / TXT, MD, JSON → text
     chunkText.ts            Split text into model-sized chunks
     parseRows.ts            Tolerant JSON → rows, table building
     csv.ts                  CSV serialization and download
-    lib.test.ts
+    *.test.ts
   hooks/                    State + side effects
     useOllamaConnection.ts
     useDocumentText.ts

@@ -10,7 +10,7 @@ interface Props {
 
 export function FilePanel({ onFileSelected, status }: Props) {
   return (
-    <Section title="2. Choose a PDF or Word file">
+    <Section title="2. Choose a file (PDF, Word, TXT, Markdown or JSON)">
       <input
         type="file"
         accept={ACCEPTED_FILE_TYPES}
